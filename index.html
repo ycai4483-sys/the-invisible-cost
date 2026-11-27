@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f1e9">
+  <meta name="description" content="用一张数字小票，看清凑单优惠和实际支出相对预算的变化。">
+  <title>THE INVISIBLE COST · 看不见的成本</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch.png">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <header class="top wrap">
+    <a class="brand" href="./" aria-label="THE INVISIBLE COST 首页"><span class="mark" aria-hidden="true">≠</span><span>THE INVISIBLE<br>COST</span></a>
+    <nav aria-label="页面导航">
+      <a href="#history">消费记录</a>
+      <button id="install" class="install" type="button">安装应用</button>
+    </nav>
+  </header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> 消费实验</p>
+        <h1 id="title">THE INVISIBLE<br><em>COST<span>.</span></em></h1>
+        <p class="intro"><strong>看不见的成本</strong><span>凑单省了多少？和原计划相比，又实际花了多少？</span></p>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-top"><span>BUDGET<br>VS. SPEND</span><span>¥</span></div>
+        <div class="art-symbol"></div>
+        <div class="art-bottom"><span class="barcode"></span><span>RMB / CNY</span></div>
+      </div>
+    </section>
+    <div class="workbench" id="calculator">
+      <section class="entry" aria-labelledby="entry-title">
+        <div class="section-head">
+          <div><p class="micro">INPUT / CNY</p><h2 id="entry-title">输入消费金额</h2></div>
+          <button type="button" id="example" class="quiet">填入示例</button>
+        </div>
+        <p class="entry-note" id="input-context">已填入课堂示例，可直接修改下方金额。</p>
+        <form id="amounts" aria-describedby="input-context" novalidate>
+          <div class="field">
+            <label for="planned">原计划支付金额</label>
+            <div class="input-wrap"><span aria-hidden="true">¥</span><input id="planned" name="planned" type="text" inputmode="decimal" maxlength="16" autocomplete="off" placeholder="0.00" aria-describedby="planned-hint planned-error" value="99.00" required></div>
+            <p class="field-hint" id="planned-hint">凑单前，原本打算支付的总额</p>
+            <p class="field-error" id="planned-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="actual">凑单后实际支付金额</label>
+            <div class="input-wrap"><span aria-hidden="true">¥</span><input id="actual" name="actual" type="text" inputmode="decimal" maxlength="16" autocomplete="off" placeholder="0.00" aria-describedby="actual-hint actual-error" value="119.00" required></div>
+            <p class="field-hint" id="actual-hint">扣除优惠后，结账时实际支付的总额</p>
+            <p class="field-error" id="actual-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="discount">优惠金额</label>
+            <div class="input-wrap"><span aria-hidden="true">¥</span><input id="discount" name="discount" type="text" inputmode="decimal" maxlength="16" autocomplete="off" placeholder="0.00" aria-describedby="discount-hint discount-error" value="30.00" required></div>
+            <p class="field-hint" id="discount-hint">订单显示的优惠总额，无优惠填 0</p>
+            <p class="field-error" id="discount-error" hidden></p>
+          </div>
+        </form>
+      </section>
+      <section class="receipt" aria-labelledby="receipt-title">
+        <div class="receipt-head">
+          <div><p class="micro">RECEIPT / CNY</p><h2 id="receipt-title">消费小票</h2></div>
+          <span class="receipt-tag" id="receipt-tag">课堂示例</span>
+        </div>
+        <dl class="receipt-lines">
+          <div><dt>原计划支付</dt><dd id="r-planned">¥99.00</dd></div>
+          <div><dt>凑单后实付</dt><dd id="r-actual">¥119.00</dd></div>
+          <div class="discount-row"><dt>获得优惠</dt><dd id="r-discount">¥30.00</dd></div>
+        </dl>
+        <div class="result">
+          <div class="result-label"><span>相对原计划的支出差异</span><span class="result-state" id="difference-state">多支出</span></div>
+          <output id="difference" for="planned actual" aria-live="off">+¥20.00</output>
+          <p class="formula">实际支付 − 原计划支付</p>
+        </div>
+        <p class="receipt-note"><span class="note-sign" aria-hidden="true">≠</span><span><strong>预算偏差不等于经济损失</strong><br>差额只反映支出变化。判断这次凑单是否划算，还要考虑加购商品对你的价值。</span></p>
+        <div class="actions">
+          <button id="save" type="button" class="primary">保存记录</button>
+          <button id="export" type="button" class="secondary">导出图片</button>
+        </div>
+        <p id="status" class="status" role="status" aria-atomic="true"></p>
+      </section>
+    </div>
+    <section class="history" id="history" aria-labelledby="history-title">
+      <div class="section-head"><div><p class="micro">HISTORY / LOCAL</p><h2 id="history-title">消费记录</h2></div></div>
+      <p class="history-note">记录保存在当前浏览器中。</p>
+      <p id="empty" class="empty">还没有记录。计算后可将这张小票保存到这里。</p>
+      <ul id="records" class="records" aria-label="已保存的消费记录"></ul>
+    </section>
+    <footer><span>THE INVISIBLE COST</span><span>数字经济与媒介</span></footer>
+  </main>
+  <dialog id="install-dialog" aria-labelledby="install-title">
+    <form method="dialog">
+      <h2 id="install-title">安装到主屏幕</h2>
+      <p>iPhone：用 Safari 打开，点「分享」并选择「添加到主屏幕」。</p>
+      <p>Android：用 Chrome 打开，在菜单中选择「安装应用」或「添加到主屏幕」。</p>
+      <button class="primary" value="close">完成</button>
+    </form>
+  </dialog>
+  <dialog id="export-dialog" aria-labelledby="export-title">
+    <form method="dialog">
+      <div class="dialog-head"><h2 id="export-title">分享小票</h2><button class="quiet" value="close" aria-label="关闭分享小票">关闭</button></div>
+      <img id="preview" alt="带有支付金额、优惠和预算偏差说明的分享小票">
+      <div class="actions">
+        <a id="download" class="primary" download="the-invisible-cost.png">下载 PNG</a>
+        <button id="share" class="secondary" type="button" hidden>系统分享</button>
+      </div>
+      <p id="share-status" class="status" role="status"></p>
+    </form>
+  </dialog>
+</body>
+</html>
